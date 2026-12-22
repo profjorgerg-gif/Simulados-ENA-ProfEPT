@@ -97,19 +97,91 @@ function Carregando() {
   return <p style={{ padding: 24 }}>Carregando…</p>;
 }
 
+const PROVA = new Date(2027, 1, 21, 14, 0); // ENA 2027: 21/02/2027, 14h (horário de Brasília)
+const LINKS = [
+  ["Página do ENA 2027 (edital e cronograma)", "https://profept.ifes.edu.br/selecao/16530-ena27"],
+  ["Bibliografia oficial do ENA 2027", "https://profept.ifes.edu.br/noticias/16521-bibliografiaena27"],
+  ["Caderno de prova e gabarito do ENA 2026", "https://profept.ifes.edu.br/images/stories/ProfEPT/Turma_2026/Arquivos/Prova_e_Gabarito/Caderno_de_Prova_e_Gabarito_-_ENA_2026_.pdf"],
+  ["Caderno de prova do ENA 2024", "https://profept.ifes.edu.br/images/stories/ProfEPT/Turma_2024/Prova_e_Gabarito/Caderno_de_Prova_ENA_2024.pdf"],
+];
+
 function Entrada() {
   const [erro, setErro] = useState("");
+  const dias = Math.max(0, Math.ceil((PROVA - new Date()) / 86400000));
+  const login = () => entrar().catch((e) => setErro("Não foi possível entrar: " + (e.code || e.message)));
   return (
-    <main className="band">
-      <div className="wrap" style={{ maxWidth: 560 }}>
-        <h1 style={{ fontSize: "clamp(32px,5vw,48px)", marginBottom: 12 }}>Simulados ENA 2027</h1>
-        <p>Plataforma de estudos para o Exame Nacional de Acesso do ProfEPT. Entre com sua conta Google. No primeiro acesso, o cadastro fica aguardando a liberação do administrador.</p>
-        <div className="row" style={{ margin: "20px 0" }}>
-          <button className="pri" onClick={() => entrar().catch((e) => setErro("Não foi possível entrar: " + e.code))}>Entrar com Google</button>
+    <>
+      <header className="ent-top band">
+        <div className="wrap ent-hero">
+          <div>
+            <p className="ent-kicker">Preparação para o Exame Nacional de Acesso do Mestrado ProfEPT</p>
+            <h1>Simulados ENA 2027</h1>
+            <p className="ent-lead">Simulados montados na hora sobre os 10 textos da bibliografia oficial, com correção comentada, revisão das questões erradas e áudio de estudo.</p>
+            <div className="row" style={{ margin: "22px 0 10px" }}>
+              <button className="ent-btn" onClick={login}>Entrar com Google</button>
+            </div>
+            <p className="ent-nota">No primeiro acesso, o cadastro fica aguardando a liberação do administrador.</p>
+            {erro && <p className="ent-erro">{erro}</p>}
+          </div>
+          <div className="ent-cont" aria-label="Contagem regressiva para a prova">
+            <b>{dias}</b>
+            <span>{dias === 1 ? "dia" : "dias"} para a prova</span>
+            <ul>
+              <li>21/02/2027, às 14h (Brasília)</li>
+              <li>Prova on-line, 2 horas</li>
+              <li>30 questões objetivas</li>
+            </ul>
+          </div>
         </div>
-        {erro && <p className="no">{erro}</p>}
-      </div>
-    </main>
+      </header>
+
+      <section className="band">
+        <div className="wrap">
+          <h2 className="ent-h2">Como começar</h2>
+          <ol className="ent-passos">
+            <li><b>Entre com a conta Google</b><span>Use o botão acima. Não é preciso criar senha.</span></li>
+            <li><b>Aguarde a liberação</b><span>O administrador confere o cadastro. Quando for liberado, a tela abre sozinha.</span></li>
+            <li><b>Faça os simulados</b><span>Escolha o modo prova ou o modo estudo e acompanhe sua evolução por texto.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="band ent-soft">
+        <div className="wrap ent-grid">
+          <div>
+            <h2 className="ent-h2">O que a plataforma oferece</h2>
+            <ul className="ent-lista">
+              <li><b>Modo prova</b> com 30 questões, 3 por texto, e cronômetro de 2 horas.</li>
+              <li><b>Modo estudo</b> sem cronômetro, com áudio do contexto, da questão e do comentário.</li>
+              <li><b>Questões novas</b> a cada simulado, nos formatos do ENA: V/F, afirmativas I a IV, lacunas e associação.</li>
+              <li><b>Fila de revisão</b>: as questões erradas voltam até você acertar.</li>
+              <li><b>Desempenho por texto</b> e histórico de todos os simulados.</li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="ent-h2">Bibliografia coberta</h2>
+            <ol className="ent-bib">
+              {TEXTOS.map((t) => <li key={t[0]}>{t[0]}</li>)}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="wrap">
+          <h2 className="ent-h2">Documentos oficiais</h2>
+          <ul className="ent-links">
+            {LINKS.map(([r, u]) => <li key={u}><a href={u} target="_blank" rel="noopener">{r}</a></li>)}
+          </ul>
+        </div>
+      </section>
+
+      <footer className="ent-rodape band">
+        <div className="wrap">
+          <p>Plataforma independente de estudos, sem vínculo oficial com o ProfEPT ou o Ifes. Confira datas e regras sempre no edital.</p>
+        </div>
+      </footer>
+    </>
   );
 }
 

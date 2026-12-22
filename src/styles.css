@@ -84,3 +84,35 @@ hr{border:0;border-top:1px solid var(--rule);margin:32px 0}
 
 dialog{border:1px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);max-width:420px;padding:22px}
 dialog::backdrop{background:#0008}
+
+/* página de entrada */
+.ent-top{background:var(--tealbg);color:#fff}
+.ent-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;min-height:min(62vh,560px)}
+@media(max-width:760px){.ent-hero{grid-template-columns:minmax(0,1fr);min-height:0}}
+.ent-kicker{margin:0 0 10px;color:#cfe6e7;font-size:15px}
+.ent-hero h1{font-size:clamp(40px,6vw,64px);line-height:1.05}
+.ent-lead{font-size:clamp(17px,2vw,20px);max-width:36em;margin:16px 0 0;color:#eef7f7}
+.ent-btn{background:#fff;color:#0b5d63;border-color:#fff;font-weight:700;min-height:52px;padding:0 26px;font-size:17px}
+.ent-nota{margin:0;color:#cfe6e7;font-size:14px}
+.ent-erro{color:#ffd2cc}
+.ent-cont{background:#ffffff14;border:1px solid #ffffff40;border-radius:14px;padding:24px}
+.ent-cont b{display:block;font:400 clamp(64px,10vw,104px)/1 "Libre Caslon Text",serif}
+.ent-cont span{font-size:18px}
+.ent-cont ul{list-style:none;padding:0;margin:18px 0 0;border-top:1px solid #ffffff40}
+.ent-cont li{padding:8px 0;border-bottom:1px solid #ffffff26;font-size:15px}
+.ent-h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.ent-passos{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;counter-reset:p}
+.ent-passos li{counter-increment:p;border-top:3px solid var(--teal);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+.ent-passos li::before{content:counter(p);font:400 34px/1 "Libre Caslon Text",serif;color:var(--teal)}
+.ent-passos span{color:var(--mut)}
+.ent-soft{background:var(--soft)}
+.ent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,4vw,56px)}
+.ent-lista{padding-left:18px;margin:0}
+.ent-lista li{margin:0 0 10px}
+.ent-bib{margin:0;padding-left:22px;columns:2 220px;column-gap:28px}
+.ent-bib li{margin:0 0 8px;break-inside:avoid}
+.ent-links{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.ent-links a{display:block;padding:14px 16px;border:1px solid var(--rule);border-radius:10px;color:var(--teal);text-decoration:none;font-weight:500}
+.ent-links a:hover{border-color:var(--teal)}
+.ent-rodape{padding-block:20px;border-top:1px solid var(--rule)}
+.ent-rodape p{margin:0;font-size:14px;color:var(--mut)}
