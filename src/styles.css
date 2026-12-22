@@ -119,3 +119,8 @@ dialog::backdrop{background:#0008}
 .ent-rodape p+p{margin-top:4px}
 .ent-rodape .ent-autoria{color:var(--ink);font-size:15px}
 .ent-rodape a{color:var(--teal)}
+.divulga{margin-top:40px;padding-top:28px;border-top:1px solid var(--rule)}
+.divulga h3{font-size:24px;margin-bottom:4px}
+.divulga video{display:block;width:100%;max-width:760px;aspect-ratio:16/9;margin-top:12px;border-radius:10px;background:#0b5d63}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);text-decoration:none}
+a.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}

@@ -529,7 +529,49 @@ function Admin({ eu, pedir }) {
           </table>
         </div>
         <p className="small" style={{ marginTop: 16 }}>Quem entra pela primeira vez com a conta Google aparece em “Aguardando liberação”. A tela do professor abre sozinha assim que você libera.</p>
+        <Divulgacao />
       </div>
     </main>
+  );
+}
+
+const VIDEO = "video/Simulados-ENA-2027-divulgacao.mp4";
+function Divulgacao() {
+  const [aviso, setAviso] = useState("");
+  const site = location.origin + location.pathname;
+  const msg = `Simulados ENA 2027 – Mestrado ProfEPT. Simulados montados na hora sobre os 10 textos da bibliografia oficial, com correção comentada e áudio de estudo. Acesse e entre com a sua conta Google: ${site}`;
+  const whatsapp = async () => {
+    setAviso("");
+    try {
+      if (navigator.canShare) {
+        setAviso("Preparando o vídeo…");
+        const blob = await (await fetch(VIDEO)).blob();
+        const arq = new File([blob], "Simulados-ENA-2027-divulgacao.mp4", { type: "video/mp4" });
+        if (navigator.canShare({ files: [arq] })) {
+          await navigator.share({ files: [arq], text: msg, title: "Simulados ENA 2027" });
+          setAviso("");
+          return;
+        }
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") { setAviso(""); return; }
+    }
+    // computador ou navegador sem compartilhamento de arquivos: envia a mensagem com os links
+    window.open("https://wa.me/?text=" + encodeURIComponent(`${msg}\n\nVídeo de apresentação: ${site}${VIDEO}`), "_blank", "noopener");
+    setAviso("No computador, o WhatsApp recebe a mensagem com o link do vídeo. Para enviar o próprio vídeo, baixe-o e anexe na conversa.");
+  };
+  const copiar = () => navigator.clipboard?.writeText(msg).then(() => setAviso("Mensagem copiada."), () => setAviso("Não foi possível copiar."));
+  return (
+    <section className="divulga">
+      <h3>Vídeo de divulgação</h3>
+      <p className="small">Apresentação da plataforma em 1min16s, com narração. Envie para quem vai fazer o ENA 2027.</p>
+      <video controls preload="metadata" poster="video/capa.jpg" src={VIDEO} />
+      <div className="row" style={{ marginTop: 12 }}>
+        <button className="pri" onClick={whatsapp}>Enviar pelo WhatsApp</button>
+        <a className="btn" href={VIDEO} download="Simulados-ENA-2027-divulgacao.mp4">Baixar vídeo (4 MB)</a>
+        <button onClick={copiar}>Copiar mensagem</button>
+      </div>
+      {aviso && <p className="small" style={{ marginTop: 10 }}>{aviso}</p>}
+    </section>
   );
 }
