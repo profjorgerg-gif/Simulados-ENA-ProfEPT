@@ -4,10 +4,10 @@ service cloud.firestore {
 
     function logado() { return request.auth != null; }
 
-    // TROQUE pelo(s) mesmo(s) e-mail(s) de src/config.js
+    // E-mail(s) do administrador principal (o mesmo de src/config.js)
     function adminPorEmail() {
       return logado() && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['seu-email@gmail.com'];
+        && request.auth.token.email.lower() in ['profjorge.rg@gmail.com'];
     }
 
     function temPerfil() { return exists(/databases/$(database)/documents/perfis/$(request.auth.uid)); }
