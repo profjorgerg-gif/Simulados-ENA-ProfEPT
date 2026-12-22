@@ -178,7 +178,8 @@ function Entrada() {
 
       <footer className="ent-rodape band">
         <div className="wrap">
-          <p>© 2026 JLC. Todos os direitos reservados. Desenvolvido por Prof. Jorge Cardoso. Plataforma independente de estudos, sem vínculo oficial com o ProfEPT ou o Ifes. Confira datas e regras sempre no edital.</p>
+          <p className="ent-autoria"><b>© 2026 JLC · Desenvolvido por Prof. Jorge Cardoso.</b> Todos os direitos reservados.</p>
+          <p>Plataforma independente de estudos, sem vínculo oficial com o ProfEPT ou o Ifes. Datas e regras: consulte sempre o <a href="https://profept.ifes.edu.br/selecao/16530-ena27" target="_blank" rel="noopener">edital oficial</a>.</p>
         </div>
       </footer>
     </>
