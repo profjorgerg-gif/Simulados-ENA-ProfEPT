@@ -1,0 +1,4 @@
+node_modules
+dist
+scripts/audio/cache
+scripts/audio/modelos

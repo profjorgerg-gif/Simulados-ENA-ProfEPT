@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+
+    // TROQUE pelo(s) mesmo(s) e-mail(s) de src/config.js
+    function adminPorEmail() {
+      return logado() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['seu-email@gmail.com'];
+    }
+
+    function temPerfil() { return exists(/databases/$(database)/documents/perfis/$(request.auth.uid)); }
+    function meuPerfil() { return get(/databases/$(database)/documents/perfis/$(request.auth.uid)).data; }
+    function liberado() { return logado() && temPerfil() && meuPerfil().status == 'liberado'; }
+    function admin() { return adminPorEmail() || (liberado() && meuPerfil().papel == 'admin'); }
+
+    // Cadastro: cada pessoa cria o próprio, sempre como professor pendente.
+    // Só o administrador libera, bloqueia, muda o papel ou exclui.
+    match /perfis/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || admin());
+      allow create: if logado() && request.auth.uid == uid && (
+        (request.resource.data.status == 'pendente' && request.resource.data.papel == 'professor') || adminPorEmail());
+      allow update: if admin() || (logado() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'foto', 'ultimoAcesso']));
+      allow delete: if admin();
+    }
+
+    // Progresso dos simulados: só a própria pessoa, depois de liberada (o administrador vê todos).
+    match /progresso/{uid} {
+      allow read, write: if logado() && ((request.auth.uid == uid && liberado()) || admin());
+    }
+  }
+}
