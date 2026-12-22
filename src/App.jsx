@@ -178,7 +178,7 @@ function Entrada() {
 
       <footer className="ent-rodape band">
         <div className="wrap">
-          <p>Plataforma independente de estudos, sem vínculo oficial com o ProfEPT ou o Ifes. Confira datas e regras sempre no edital.</p>
+          <p>© 2026 JLC. Todos os direitos reservados. Desenvolvido por Prof. Jorge Cardoso. Plataforma independente de estudos, sem vínculo oficial com o ProfEPT ou o Ifes. Confira datas e regras sempre no edital.</p>
         </div>
       </footer>
     </>
