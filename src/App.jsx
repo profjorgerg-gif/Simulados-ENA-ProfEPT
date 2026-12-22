@@ -9,6 +9,7 @@ import {
 } from "./storage.js";
 import { tocar, parar, carregarAudio, temAudio } from "./audio.js";
 import Bibliografia from "./Bibliografia.jsx";
+import { SuporteUsuario, SuporteAdmin, useChamados } from "./Suporte.jsx";
 
 const L = "ABCD";
 const fmt = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -47,10 +48,13 @@ export default function App() {
     setS((old) => { const n = { ...old }; fn(n); salvar(quem.current, n, imediato); return n; });
   };
 
+  const ehAdm = perfil?.papel === "admin" && perfil?.status === "liberado";
+  const sup = useChamados(temFirebase ? user : null, ehAdm);
+
   if (temFirebase && user === undefined) return <Carregando />;
   if (temFirebase && !user) return <Entrada />;
   if (temFirebase && perfil === undefined) return <Carregando />;
-  if (temFirebase && !liberado) return <Espera user={user} perfil={perfil} />;
+  if (temFirebase && !liberado) return <Espera user={user} perfil={perfil} chamados={sup.lista} />;
   if (!S) return <Carregando />;
   const admin = perfil?.papel === "admin";
 
@@ -68,6 +72,11 @@ export default function App() {
           <div className="row">
             {user && <span className="small" style={{ color: "#cfe6e7" }}>{user.displayName || user.email}</span>}
             {view !== "exam" && view !== "biblio" && <button onClick={() => { parar(); setView("biblio"); scrollTo(0, 0); }}>Ouvir a bibliografia</button>}
+            {temFirebase && user && view !== "exam" && view !== "suporte" && (
+              <button onClick={() => { parar(); setView("suporte"); scrollTo(0, 0); }}>
+                Suporte{sup.pendentes > 0 && <span className="sup-badge" aria-label={`${sup.pendentes} novo(s)`}>{sup.pendentes}</span>}
+              </button>
+            )}
             {admin && view !== "exam" && view !== "admin" && <button onClick={() => { parar(); setView("admin"); }}>Administração</button>}
             {view !== "home" && view !== "exam" && <button onClick={() => setView("home")}>Início</button>}
             {user && <button onClick={() => { parar(); sair(); setS(null); }}>Sair</button>}
@@ -89,6 +98,13 @@ export default function App() {
       )}
 
       {view === "biblio" && <Bibliografia aoTocar={parar} fazerQuestoes={(t) => iniciar(10, "estudo", t)} />}
+
+      {view === "suporte" && temFirebase && (
+        <main className="band"><div className="wrap">
+          {admin ? <SuporteAdmin user={user} lista={sup.lista} />
+            : <SuporteUsuario user={user} lista={sup.lista} contexto={{ cadastro: perfil?.status, simulados: S.hist.length, filaRevisao: S.queue.length }} />}
+        </div></main>
+      )}
 
       {view === "admin" && admin && <Admin eu={user} pedir={(msg, ok) => setDlg({ msg, ok })} />}
 
@@ -446,7 +462,7 @@ function Dialogo({ d, fechar }) {
   );
 }
 
-function Espera({ user, perfil }) {
+function Espera({ user, perfil, chamados }) {
   const bloq = perfil?.status === "bloqueado";
   const erro = perfil?.status === "erro" || perfil === null;
   return (
@@ -467,6 +483,11 @@ function Espera({ user, perfil }) {
         )}
         <p className="small">Conta: {user.email}</p>
         <button onClick={() => sair()}>Sair</button>
+        {!erro && (
+          <div style={{ marginTop: 36, borderTop: "1px solid var(--rule)", paddingTop: 20 }}>
+            <SuporteUsuario user={user} lista={chamados || []} contexto={{ cadastro: perfil?.status }} />
+          </div>
+        )}
       </div>
     </main>
   );

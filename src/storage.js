@@ -101,3 +101,45 @@ export function salvar(user, S, imediato) {
   if (imediato) return fazer().catch((e) => console.error("Falha ao salvar", e));
   timer = setTimeout(() => fazer().catch((e) => console.error("Falha ao salvar", e)), 1200);
 }
+
+// ---------- Suporte ----------
+// Cada chamado é um documento suporte/{codigo}. As mensagens ficam numa lista (usuário e administrador).
+const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const novoCodigo = () => "SUP-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => LETRAS[b % LETRAS.length]).join("");
+
+export async function abrirChamado(user, dados) {
+  const f = await F();
+  const codigo = novoCodigo();
+  await f.s.setDoc(f.s.doc(f.db, "suporte", codigo), {
+    codigo, uid: user.uid, nome: user.displayName || "", email: user.email || "",
+    categoria: dados.categoria, assunto: dados.assunto, contexto: dados.contexto || {},
+    status: "aberto", lidoUsuario: true, lidoAdmin: false,
+    criado: f.s.serverTimestamp(), atualizado: f.s.serverTimestamp(),
+    mensagens: [{ de: "usuario", nome: user.displayName || user.email || "", texto: dados.texto, em: Date.now() }],
+  });
+  return codigo;
+}
+// Chamados da própria pessoa (ou todos, para o administrador), em tempo real
+export async function observarChamados(user, todos, cb, erro) {
+  const f = await F();
+  const col = f.s.collection(f.db, "suporte");
+  const q = todos ? col : f.s.query(col, f.s.where("uid", "==", user.uid));
+  return f.s.onSnapshot(q, (r) => {
+    const l = r.docs.map((d) => ({ id: d.id, ...d.data() }));
+    l.sort((a, b) => (b.atualizado?.toMillis?.() || 0) - (a.atualizado?.toMillis?.() || 0));
+    cb(l);
+  }, erro);
+}
+export async function responderChamado(ch, autor, texto, comoAdmin, status) {
+  const f = await F();
+  const msg = { de: comoAdmin ? "admin" : "usuario", nome: autor, texto, em: Date.now() };
+  const campos = { mensagens: [...(ch.mensagens || []), msg], atualizado: f.s.serverTimestamp() };
+  if (comoAdmin) Object.assign(campos, { status: status || "respondido", lidoUsuario: false, lidoAdmin: true });
+  else Object.assign(campos, { status: "aberto", lidoAdmin: false, lidoUsuario: true });
+  await f.s.updateDoc(f.s.doc(f.db, "suporte", ch.id), campos);
+}
+export async function atualizarChamado(id, campos) {
+  const f = await F();
+  await f.s.updateDoc(f.s.doc(f.db, "suporte", id), campos);
+}
+export async function excluirChamado(id) { const f = await F(); await f.s.deleteDoc(f.s.doc(f.db, "suporte", id)); }

@@ -30,5 +30,28 @@ service cloud.firestore {
     match /progresso/{uid} {
       allow read, write: if logado() && ((request.auth.uid == uid && liberado()) || admin());
     }
+
+    // Suporte: cada chamado é suporte/{codigo}. O usuário abre e acompanha os próprios chamados
+    // (mesmo antes de ser liberado); o administrador lê, responde, muda a situação e exclui.
+    match /suporte/{id} {
+      function dono() { return logado() && resource.data.uid == request.auth.uid; }
+      function novo() { return request.resource.data; }
+      function mudou() { return novo().diff(resource.data).affectedKeys(); }
+      allow read: if admin() || dono();
+      allow create: if logado() && novo().uid == request.auth.uid && novo().codigo == id
+        && novo().status == 'aberto' && novo().mensagens.size() == 1
+        && novo().mensagens[0].de == 'usuario' && novo().mensagens[0].texto.size() <= 5000
+        && novo().keys().hasOnly(['codigo', 'uid', 'nome', 'email', 'categoria', 'assunto', 'contexto',
+             'status', 'lidoUsuario', 'lidoAdmin', 'criado', 'atualizado', 'mensagens']);
+      allow update: if admin() || (dono() && (
+           mudou().hasOnly(['lidoUsuario'])
+        || (mudou().hasOnly(['status', 'atualizado']) && novo().status == 'fechado')
+        || (mudou().hasOnly(['mensagens', 'status', 'atualizado', 'lidoAdmin', 'lidoUsuario'])
+            && novo().status == 'aberto'
+            && novo().mensagens.size() == resource.data.mensagens.size() + 1
+            && novo().mensagens[resource.data.mensagens.size()].de == 'usuario'
+            && novo().mensagens[resource.data.mensagens.size()].texto.size() <= 5000)));
+      allow delete: if admin();
+    }
   }
 }
