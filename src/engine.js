@@ -138,17 +138,20 @@ export function montarQuestao(S, t) {
 
 // Cria um simulado: até metade vem da fila de revisão (as mais antigas primeiro);
 // o restante são questões novas, distribuídas de forma equilibrada entre os 10 textos.
-export function novoSimulado(S, n, modo) {
-  const rev = S.queue.slice(0, Math.floor(n / 2));
+export function novoSimulado(S, n, modo, texto = null) {
+  // texto: índice de um texto da bibliografia (simulado só daquele texto) ou null (todos)
+  const daFila = texto === null ? S.queue : S.queue.filter((q) => q.t === texto);
+  const rev = daFila.slice(0, Math.floor(n / 2));
   const cnt = Array(10).fill(0);
   rev.forEach((q) => cnt[q.t]++);
   const novas = [];
-  let ordem = [...Array(10).keys()];
-  while (novas.length < n - rev.length) {
+  let ordem = [...Array(10).keys()], falhas = 0;
+  while (novas.length < n - rev.length && falhas < 200) {
     ordem = ordem.sort((a, b) => cnt[a] - cnt[b] || Math.random() - 0.5);
-    const q = montarQuestao(S, ordem[0]);
-    cnt[ordem[0]]++;
-    if (q) novas.push(q);
+    const t = texto === null ? ordem[0] : texto;
+    const q = montarQuestao(S, t);
+    cnt[t]++;
+    if (q) novas.push(q); else falhas++;
   }
   const itens = shuf([...rev.map((q) => ({ q, rev: 1 })), ...novas.map((q) => ({ q, rev: 0 }))]).map((x) => ({
     ...x,
@@ -157,7 +160,7 @@ export function novoSimulado(S, n, modo) {
     mk: 0,
   }));
   const num = S.hist.length + 1;
-  S.exam = { num, n, modo, itens, i: 0, inicio: Date.now(), fim: modo === "prova" ? Date.now() + n * 4 * 60000 : null };
+  S.exam = { num, n, modo, texto, itens, i: 0, inicio: Date.now(), fim: modo === "prova" ? Date.now() + n * 4 * 60000 : null };
   return S.exam;
 }
 
@@ -179,7 +182,7 @@ export function corrigir(S) {
   });
   const d = new Date();
   const dt = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-  S.hist.push({ num: E.num, dt, n: E.n, modo: E.modo, ac, rv, rvac, por, min: Math.max(1, Math.round((Date.now() - E.inicio) / 60000)) });
+  S.hist.push({ num: E.num, dt, n: E.n, modo: E.modo, texto: E.texto ?? null, ac, rv, rvac, por, min: Math.max(1, Math.round((Date.now() - E.inicio) / 60000)) });
   S.last = { ...E, por, ac, rv, rvac, fila: S.queue.length };
   S.exam = null;
   return S.last;

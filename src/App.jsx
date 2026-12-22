@@ -8,6 +8,7 @@ import {
   observarPerfil, observarPerfis, atualizarPerfil, excluirPerfil, resumoDe, ehAdminPrincipal,
 } from "./storage.js";
 import { tocar, parar, carregarAudio, temAudio } from "./audio.js";
+import Bibliografia from "./Bibliografia.jsx";
 
 const L = "ABCD";
 const fmt = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -53,7 +54,7 @@ export default function App() {
   if (!S) return <Carregando />;
   const admin = perfil?.papel === "admin";
 
-  const iniciar = (n, modo) => { parar(); mudar((s) => novoSimulado(s, n, modo), true); setView("exam"); scrollTo(0, 0); };
+  const iniciar = (n, modo, texto = null) => { parar(); mudar((s) => novoSimulado(s, n, modo, texto), true); setView("exam"); scrollTo(0, 0); };
   const finalizar = () => { parar(); mudar((s) => corrigir(s), true); setView("res"); scrollTo(0, 0); };
 
   return (
@@ -66,6 +67,7 @@ export default function App() {
           </div>
           <div className="row">
             {user && <span className="small" style={{ color: "#cfe6e7" }}>{user.displayName || user.email}</span>}
+            {view !== "exam" && view !== "biblio" && <button onClick={() => { parar(); setView("biblio"); scrollTo(0, 0); }}>Ouvir a bibliografia</button>}
             {admin && view !== "exam" && view !== "admin" && <button onClick={() => { parar(); setView("admin"); }}>Administração</button>}
             {view !== "home" && view !== "exam" && <button onClick={() => setView("home")}>Início</button>}
             {user && <button onClick={() => { parar(); sair(); setS(null); }}>Sair</button>}
@@ -83,8 +85,10 @@ export default function App() {
           pedirFim={(msg) => setDlg({ msg, ok: finalizar })} sairProva={() => { parar(); setView("home"); }} />
       )}
       {view === "res" && S.last && (
-        <Resultado S={S} pref={pref} proximo={() => iniciar(S.last.n, S.last.modo)} inicio={() => { parar(); setView("home"); }} />
+        <Resultado S={S} pref={pref} proximo={() => iniciar(S.last.n, S.last.modo, S.last.texto ?? null)} inicio={() => { parar(); setView("home"); }} />
       )}
+
+      {view === "biblio" && <Bibliografia aoTocar={parar} fazerQuestoes={(t) => iniciar(10, "estudo", t)} />}
 
       {view === "admin" && admin && <Admin eu={user} pedir={(msg, ok) => setDlg({ msg, ok })} />}
 
@@ -154,6 +158,7 @@ function Entrada() {
               <li><b>Modo prova</b> com 30 questões, 3 por texto, e cronômetro de 2 horas.</li>
               <li><b>Modo estudo</b> sem cronômetro, com áudio do contexto, da questão e do comentário.</li>
               <li><b>Questões novas</b> a cada simulado, nos formatos do ENA: V/F, afirmativas I a IV, lacunas e associação.</li>
+              <li><b>Ouvir a bibliografia</b>: resumo narrado de cada texto, com link para o original.</li>
               <li><b>Fila de revisão</b>: as questões erradas voltam até você acertar.</li>
               <li><b>Desempenho por texto</b> e histórico de todos os simulados.</li>
             </ul>
@@ -248,7 +253,7 @@ function Inicio({ S, user, iniciar, continuar, zerar, verUltimo }) {
                 <thead><tr><th>Simulado</th><th>Data</th><th>Modo</th><th>Acertos</th><th>Revisão</th><th>Tempo</th></tr></thead>
                 <tbody>
                   {h.slice().reverse().map((x) => (
-                    <tr key={x.num}><td>S{x.num}</td><td>{x.dt}</td><td>{x.modo === "prova" ? "Prova" : "Estudo"}</td><td>{x.ac}/{x.n} ({Math.round((x.ac / x.n) * 100)}%)</td><td>{x.rv ? `${x.rvac} de ${x.rv}` : "–"}</td><td>{x.min} min</td></tr>
+                    <tr key={x.num}><td>S{x.num}</td><td>{x.dt}</td><td>{x.modo === "prova" ? "Prova" : "Estudo"}{x.texto != null ? ` · ${TEXTOS[x.texto][0]}` : ""}</td><td>{x.ac}/{x.n} ({Math.round((x.ac / x.n) * 100)}%)</td><td>{x.rv ? `${x.rvac} de ${x.rv}` : "–"}</td><td>{x.min} min</td></tr>
                   ))}
                 </tbody>
               </>
@@ -329,7 +334,7 @@ function Prova({ S, mudar, pref, setPref, finalizar, pedirFim, sairProva }) {
   return (
     <section>
       <div className="bar"><div className="wrap">
-        <strong>Simulado {E.num} · {E.modo === "prova" ? "modo prova" : "modo estudo"} · {E.n} questões</strong>
+        <strong>Simulado {E.num} · {E.modo === "prova" ? "modo prova" : "modo estudo"} · {E.n} questões{E.texto != null ? ` · ${TEXTOS[E.texto][0]}` : ""}</strong>
         {resta !== null ? <span className={"clock" + (resta < 600 ? " low" : "")}>{fmt(resta)}</span> : <span className="small">{E.n - brancas} de {E.n} respondidas</span>}
         <div className="row">
           <button onClick={sairProva}>Pausar</button>
@@ -385,7 +390,7 @@ function Resultado({ S, pref, proximo, inicio }) {
   };
   return (
     <section className="band"><div className="wrap">
-      <h2 style={{ fontSize: "clamp(26px,3.4vw,38px)" }}>Resultado do simulado {R.num} · {R.modo === "prova" ? "modo prova" : "modo estudo"}</h2>
+      <h2 style={{ fontSize: "clamp(26px,3.4vw,38px)" }}>Resultado do simulado {R.num} · {R.modo === "prova" ? "modo prova" : "modo estudo"}{R.texto != null ? ` · ${TEXTOS[R.texto][0]}` : ""}</h2>
       <div className="score"><b>{R.ac}/{R.n}</b><span>{Math.round((R.ac / R.n) * 100)}% de acertos · meta sugerida: 70%</span></div>
       <div className="qbox">
         <strong>Fila de revisão: </strong>

@@ -71,3 +71,15 @@ npm install
 npm test        # simula 100 simulados e confere a fila de revisão
 npm run dev
 ```
+
+## Ouvir a bibliografia
+
+A aba **Ouvir a bibliografia** traz um resumo de estudo narrado (voz Alex) de cada texto, em partes de 2 a 3 minutos,
+com link para o texto original e um botão para fazer 10 questões só daquele texto. O artigo de Ciavatta (2023), que tem
+licença CC BY 4.0, também tem a narração integral e o PDF hospedado em `public/textos/`.
+
+- Resumos (texto): `scripts/biblio/resumos/r0.json` a `r9.json`; narração integral: `c1.json`.
+- Áudios: `public/biblio/*.mp3` e o índice `public/biblio/manifesto.json`.
+- Para regenerar depois de editar um resumo (na raiz do projeto, com os modelos da voz em `scripts/audio/modelos`):
+  `mkdir -p scripts/biblio/cache && python3 scripts/biblio/narrador.py` (gera só o que mudou; crie `scripts/biblio/cache/FIM` para encerrar)
+  e depois `python3 scripts/biblio/manifesto.py`.
